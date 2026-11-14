@@ -10,3 +10,7 @@ winsplit:
     url: https://obasen.orientering.se/winsplits/online/sv/default.asp
   events:
     url: https://obasen.orientering.se/winsplits/online/sv/events.asp
+  default:
+    url: https://obasen.orientering.se/winsplits/online/sv/default.asp
+  classes:
+    url: https://obasen.orientering.se/winsplits/online/sv/classes.asp
