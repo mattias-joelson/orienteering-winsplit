@@ -1,0 +1,114 @@
+package org.joelson.orienteering.api.service;
+
+import org.joelson.orienteering.api.model.ClassResultDto;
+import org.joelson.orienteering.api.model.LegDTO;
+import org.joelson.orienteering.api.model.LegResultDTO;
+import org.joelson.orienteering.api.model.ParticipantDTO;
+import org.jsoup.Connection;
+import org.jsoup.Jsoup;
+import org.jsoup.nodes.Attribute;
+import org.jsoup.nodes.Document;
+import org.jsoup.nodes.Element;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+import java.io.IOException;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+
+@Service
+public class WinsplitClassService {
+
+    public static final String BOMMAD_TID = "Bommad tid: ";
+    @Value("${winsplit.default.url}")
+    String defaultUrl;
+
+    @Value("${winsplit.table.url}")
+    String tableUrl;
+
+    public ClassResultDto getClassParticipants(int databaseId, int categoryId) {
+        Document document;
+        Connection session = Jsoup.newSession();
+        try {
+            String extra = "&settingsFontSize=8&settingsStartTimes=on&settingsTimeLossConditionTime=0"
+                    + ".20&settingsTimeLossConditionPercent=20&updateSettings=OK&settingsShowPlaces=on"
+                    + "&settingsFinishTimes=on&settingsToolTips=on";
+            document = session.newRequest(
+                    String.format("%s?page=table&databaseId=%d&categoryId=%d%s", defaultUrl, databaseId, categoryId,
+                            extra)).get();
+            document = session.newRequest(
+                    String.format("%s?databaseId=%s&categoryId=%d%s", tableUrl, databaseId, categoryId, extra)).get();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+        Element table = document.getElementsByTag("table").first();
+        Element tbody = table.child(0);
+
+        List<LegDTO> legs = parseLegs(tbody.child(1));
+        List<ParticipantDTO> participants = new ArrayList<>();
+        for (int row = 2; row < tbody.childrenSize(); row += 2) {
+            participants.add(parseParticipant(tbody.child(row), tbody.child(row + 1)));
+        }
+        return new ClassResultDto(legs, participants);
+    }
+
+    private List<LegDTO> parseLegs(Element controlRow) {
+        List<Integer> controlNumbers = new ArrayList<>();
+        for (int leg = 1; leg < controlRow.childrenSize() - 2; leg += 1) {
+            String legText = controlRow.child(leg).text();
+            int startParenthesis = legText.lastIndexOf('(');
+            int endParenthesis = legText.lastIndexOf(')');
+            int controlNumber = Integer.parseInt(legText.substring(startParenthesis + 1, endParenthesis));
+            controlNumbers.add(controlNumber);
+        }
+        List<LegDTO> legs = new ArrayList<>(controlNumbers.size() + 1);
+        legs.add(new LegDTO(LegDTO.START_OR_FINISH_CONTROL, controlNumbers.getFirst()));
+        for (int control = 1; control < controlNumbers.size(); control += 1) {
+            legs.add(new LegDTO(legs.getLast().toControl(), controlNumbers.get(control)));
+        }
+        legs.add(new LegDTO(controlNumbers.getLast(), LegDTO.START_OR_FINISH_CONTROL));
+        return legs;
+    }
+
+    private ParticipantDTO parseParticipant(Element row0, Element row1) {
+        String name = row0.child(1).text();
+        String club = row1.child(0).text();
+        List<LegResultDTO> legResults = new ArrayList<>();
+        for (int column = 4; column < row0.childrenSize(); column += 2) {
+            String durationString = row0.child(column).text();
+            if (durationString.equals(name)) {
+                break;
+            }
+            String totalDurationString = row1.child(column - 3).text();
+            legResults.add(new LegResultDTO(parseDuration(durationString), parseBomDuration(row0.child(column)),
+                    parseDuration(totalDurationString)));
+        }
+        return new ParticipantDTO(name, club, legResults);
+    }
+
+    private static Duration parseBomDuration(Element cell) {
+        if (cell.childrenSize() > 0) {
+            Attribute attribute = cell.child(0).attribute("title");
+            if (attribute != null) {
+                String analysis = attribute.getValue();
+                if (analysis.contains(BOMMAD_TID)) {
+                    return parseDuration(analysis.substring(analysis.indexOf(BOMMAD_TID) + BOMMAD_TID.length()));
+                }
+            }
+        }
+        return null;
+    }
+
+    private static Duration parseDuration(String s) {
+        if (s.isEmpty()) {
+            return null;
+        }
+        int minutesDivider = s.indexOf(':');
+        int hours = (minutesDivider > 0) ? Integer.parseInt(s.substring(0, minutesDivider)) : 0;
+        int secondsDivider = s.indexOf('.');
+        int minutes = Integer.parseInt(s.substring(minutesDivider + 1, secondsDivider));
+        int seconds = Integer.parseInt(s.substring(secondsDivider + 1));
+        return Duration.ofHours(hours).plusMinutes(minutes).plusSeconds(seconds);
+    }
+}
