@@ -1,4 +1,4 @@
-package org.joelson.orienteering.api.model;
+package org.joelson.orienteering.winsplit.dto;
 
 public record LegDTO(int fromControl, int toControl) {
 

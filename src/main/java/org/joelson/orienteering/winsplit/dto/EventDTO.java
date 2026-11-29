@@ -1,4 +1,4 @@
-package org.joelson.orienteering.api.model;
+package org.joelson.orienteering.winsplit.dto;
 
 import java.time.LocalDate;
 

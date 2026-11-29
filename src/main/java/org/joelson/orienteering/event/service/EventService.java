@@ -1,7 +1,7 @@
 package org.joelson.orienteering.event.service;
 
-import org.joelson.orienteering.api.model.EventDTO;
-import org.joelson.orienteering.api.service.WinsplitEventService;
+import org.joelson.orienteering.winsplit.dto.EventDTO;
+import org.joelson.orienteering.winsplit.service.WinsplitEventService;
 import org.joelson.orienteering.event.dto.Event;
 import org.joelson.orienteering.event.entity.EventEntity;
 import org.joelson.orienteering.event.repository.EventRepository;

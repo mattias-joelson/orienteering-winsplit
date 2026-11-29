@@ -1,7 +1,7 @@
-package org.joelson.orienteering.api.service;
+package org.joelson.orienteering.winsplit.service;
 
-import org.joelson.orienteering.api.model.ClassDTO;
-import org.joelson.orienteering.api.model.EventDTO;
+import org.joelson.orienteering.winsplit.dto.ClassDTO;
+import org.joelson.orienteering.winsplit.dto.EventDTO;
 import org.joelson.orienteering.common.util.DateUtil;
 import org.jsoup.Connection;
 import org.jsoup.Jsoup;

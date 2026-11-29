@@ -1,11 +1,11 @@
-package org.joelson.orienteering.api.controller;
+package org.joelson.orienteering.winsplit.controller;
 
-import org.joelson.orienteering.api.model.ClassDTO;
-import org.joelson.orienteering.api.model.ClassResultDto;
-import org.joelson.orienteering.api.model.EventDTO;
-import org.joelson.orienteering.api.service.WinsplitClassService;
-import org.joelson.orienteering.api.service.WinsplitEventService;
-import org.joelson.orienteering.api.service.WinsplitEventsService;
+import org.joelson.orienteering.winsplit.dto.ClassDTO;
+import org.joelson.orienteering.winsplit.dto.ClassResultDto;
+import org.joelson.orienteering.winsplit.dto.EventDTO;
+import org.joelson.orienteering.winsplit.service.WinsplitClassService;
+import org.joelson.orienteering.winsplit.service.WinsplitEventService;
+import org.joelson.orienteering.winsplit.service.WinsplitEventsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;

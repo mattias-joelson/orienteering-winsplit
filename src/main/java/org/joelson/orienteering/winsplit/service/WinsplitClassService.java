@@ -1,9 +1,9 @@
-package org.joelson.orienteering.api.service;
+package org.joelson.orienteering.winsplit.service;
 
-import org.joelson.orienteering.api.model.ClassResultDto;
-import org.joelson.orienteering.api.model.LegDTO;
-import org.joelson.orienteering.api.model.LegResultDTO;
-import org.joelson.orienteering.api.model.ParticipantDTO;
+import org.joelson.orienteering.winsplit.dto.ClassResultDto;
+import org.joelson.orienteering.winsplit.dto.LegDTO;
+import org.joelson.orienteering.winsplit.dto.LegResultDTO;
+import org.joelson.orienteering.winsplit.dto.ParticipantDTO;
 import org.jsoup.Connection;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Attribute;
