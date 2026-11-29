@@ -1,4 +1,4 @@
-package org.joelson.orienteering.util;
+package org.joelson.orienteering.common.util;
 
 import java.time.LocalDate;
 

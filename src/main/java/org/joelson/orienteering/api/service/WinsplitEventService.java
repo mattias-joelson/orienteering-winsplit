@@ -2,7 +2,7 @@ package org.joelson.orienteering.api.service;
 
 import org.joelson.orienteering.api.model.ClassDTO;
 import org.joelson.orienteering.api.model.EventDTO;
-import org.joelson.orienteering.util.DateUtil;
+import org.joelson.orienteering.common.util.DateUtil;
 import org.jsoup.Connection;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
