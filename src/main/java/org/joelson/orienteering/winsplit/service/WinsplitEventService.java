@@ -2,6 +2,7 @@ package org.joelson.orienteering.winsplit.service;
 
 import org.joelson.orienteering.common.exception.ElementNotFoundException;
 import org.joelson.orienteering.common.util.DateUtil;
+import org.joelson.orienteering.common.util.ParamUtil;
 import org.joelson.orienteering.winsplit.dto.ClassDTO;
 import org.joelson.orienteering.winsplit.dto.EventDTO;
 import org.jsoup.Connection;
@@ -48,10 +49,10 @@ public class WinsplitEventService {
         Element tableHeader = tableBody.child(0);
         Element tableHeaderCell = tableHeader.child(0);
         String eventDescription = tableHeaderCell.text();
-        return getEventDataFromDescription(eventDescription);
+        return getEventDataFromDescription(databaseId, eventDescription);
     }
 
-    private static EventDTO getEventDataFromDescription(String eventDescription) {
+    private static EventDTO getEventDataFromDescription(int databaseId, String eventDescription) {
         int bracketStart = eventDescription.lastIndexOf('[');
         int bracketEnd = eventDescription.lastIndexOf(']');
         int lastComma = eventDescription.lastIndexOf(',', bracketStart);
@@ -59,7 +60,7 @@ public class WinsplitEventService {
         String organizer = eventDescription.substring(lastComma + 1, bracketStart).trim();
         String name = eventDescription.substring(0, lastComma).trim();
 
-        return new EventDTO(date, null, name, organizer, -1);
+        return new EventDTO(date, null, databaseId, name, organizer, -1);
     }
 
     public List<ClassDTO> getEventClasses(int databaseId) {
@@ -80,7 +81,23 @@ public class WinsplitEventService {
         String urlPart = link.attr("href");
         String name = link.text().trim();
         int runners = Integer.parseInt(row.child(column + 1).text());
-        int controls = Integer.parseInt(row.child(column + 2).text());
-        return new ClassDTO(urlPart, name, runners, controls);
+        int controls = controlsFromString(row.child(column + 2).text());
+        return new ClassDTO(urlPart, databaseIdFromUrlPart(urlPart), categoryIdFromUrlPart(urlPart), name, runners,
+                controls);
+    }
+
+    private static int databaseIdFromUrlPart(String urlPart) {
+        return Integer.parseInt(ParamUtil.getParameter(urlPart, "databaseId"));
+    }
+
+    private static int categoryIdFromUrlPart(String urlPart) {
+        return Integer.parseInt(ParamUtil.getParameter(urlPart, "categoryId"));
+    }
+
+    private static int controlsFromString(String s) {
+        if (s.contains("-")) {
+            return Integer.parseInt(s.substring(s.indexOf("-") + 1));
+        }
+        return Integer.parseInt(s);
     }
 }

@@ -1,7 +1,8 @@
 package org.joelson.orienteering.winsplit.service;
 
-import org.joelson.orienteering.winsplit.dto.EventDTO;
 import org.joelson.orienteering.common.util.DateUtil;
+import org.joelson.orienteering.common.util.ParamUtil;
+import org.joelson.orienteering.winsplit.dto.EventDTO;
 import org.jsoup.Connection;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -44,9 +45,13 @@ public class WinsplitEventsService {
             String name = link.text();
             String organizer = row.child(2).text();
             int classes = Integer.parseInt(row.child(4).text());
-            competitions.add(new EventDTO(date, urlPart, name, organizer, classes));
+            competitions.add(new EventDTO(date, urlPart, databaseIdFromUrlPart(urlPart), name, organizer, classes));
         }
 
         return competitions;
+    }
+
+    private static int databaseIdFromUrlPart(String urlPart) {
+        return Integer.parseInt(ParamUtil.getParameter(urlPart, "databaseId"));
     }
 }
