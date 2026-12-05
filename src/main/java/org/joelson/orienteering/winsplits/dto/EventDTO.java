@@ -1,4 +1,4 @@
-package org.joelson.orienteering.winsplit.dto;
+package org.joelson.orienteering.winsplits.dto;
 
 import java.time.LocalDate;
 

@@ -1,11 +1,11 @@
-package org.joelson.orienteering.winsplit.controller;
+package org.joelson.orienteering.winsplits.controller;
 
-import org.joelson.orienteering.winsplit.dto.ClassDTO;
-import org.joelson.orienteering.winsplit.dto.ClassResultDto;
-import org.joelson.orienteering.winsplit.dto.EventDTO;
-import org.joelson.orienteering.winsplit.service.WinsplitClassService;
-import org.joelson.orienteering.winsplit.service.WinsplitEventService;
-import org.joelson.orienteering.winsplit.service.WinsplitEventsService;
+import org.joelson.orienteering.winsplits.dto.ClassDTO;
+import org.joelson.orienteering.winsplits.dto.ClassResultDto;
+import org.joelson.orienteering.winsplits.dto.EventDTO;
+import org.joelson.orienteering.winsplits.service.WinsplitsClassService;
+import org.joelson.orienteering.winsplits.service.WinsplitsEventService;
+import org.joelson.orienteering.winsplits.service.WinsplitsEventsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -15,17 +15,17 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@RequestMapping(path = "/winsplit")
-public class WinsplitController {
+@RequestMapping(path = "/winsplits")
+public class WinsplitsController {
 
     @Autowired
-    WinsplitEventsService eventsService;
+    WinsplitsEventsService eventsService;
 
     @Autowired
-    WinsplitEventService eventService;
+    WinsplitsEventService eventService;
 
     @Autowired
-    WinsplitClassService classService;
+    WinsplitsClassService classService;
 
     @GetMapping(path = "/events")
     public List<EventDTO> getEvents() {

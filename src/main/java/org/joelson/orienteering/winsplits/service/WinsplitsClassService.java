@@ -1,10 +1,10 @@
-package org.joelson.orienteering.winsplit.service;
+package org.joelson.orienteering.winsplits.service;
 
 import org.joelson.orienteering.common.exception.ElementNotFoundException;
-import org.joelson.orienteering.winsplit.dto.ClassResultDto;
-import org.joelson.orienteering.winsplit.dto.LegDTO;
-import org.joelson.orienteering.winsplit.dto.LegResultDTO;
-import org.joelson.orienteering.winsplit.dto.ParticipantDTO;
+import org.joelson.orienteering.winsplits.dto.ClassResultDto;
+import org.joelson.orienteering.winsplits.dto.LegDTO;
+import org.joelson.orienteering.winsplits.dto.LegResultDTO;
+import org.joelson.orienteering.winsplits.dto.ParticipantDTO;
 import org.jsoup.Connection;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Attribute;
@@ -20,13 +20,14 @@ import java.util.List;
 import java.util.Map;
 
 @Service
-public class WinsplitClassService {
+public class WinsplitsClassService {
 
     public static final String BOMMAD_TID = "Bommad tid: ";
-    @Value("${winsplit.default.url}")
+
+    @Value("${winsplits.default.url}")
     String defaultUrl;
 
-    @Value("${winsplit.table.url}")
+    @Value("${winsplits.table.url}")
     String tableUrl;
 
     public ClassResultDto getClassParticipants(int databaseId, int categoryId) {

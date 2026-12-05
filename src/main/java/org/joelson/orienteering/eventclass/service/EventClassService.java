@@ -7,8 +7,8 @@ import org.joelson.orienteering.eventclass.dto.EventClass;
 import org.joelson.orienteering.eventclass.entity.EventClassEntity;
 import org.joelson.orienteering.eventclass.entity.EventClassId;
 import org.joelson.orienteering.eventclass.repository.EventClassRepository;
-import org.joelson.orienteering.winsplit.dto.ClassDTO;
-import org.joelson.orienteering.winsplit.service.WinsplitEventService;
+import org.joelson.orienteering.winsplits.dto.ClassDTO;
+import org.joelson.orienteering.winsplits.service.WinsplitsEventService;
 import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -23,7 +23,7 @@ import java.util.Optional;
 public class EventClassService {
 
     @Autowired
-    WinsplitEventService winsplitEventService;
+    WinsplitsEventService winsplitsEventService;
 
     @Autowired
     EventRepository eventRepository;
@@ -38,7 +38,7 @@ public class EventClassService {
             return eventClassEntities.stream().map(EventClass::fromEntity).toList();
         }
 
-        List<ClassDTO> classDTOS = winsplitEventService.getEventClasses(eventId);
+        List<ClassDTO> classDTOS = winsplitsEventService.getEventClasses(eventId);
         if (!classDTOS.isEmpty()) {
             List<EventClass> eventClasses = new ArrayList<>();
             for (ClassDTO classDTO : classDTOS) {

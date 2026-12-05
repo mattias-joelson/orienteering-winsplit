@@ -1,10 +1,10 @@
-package org.joelson.orienteering.winsplit.service;
+package org.joelson.orienteering.winsplits.service;
 
 import org.joelson.orienteering.common.exception.ElementNotFoundException;
 import org.joelson.orienteering.common.util.DateUtil;
 import org.joelson.orienteering.common.util.ParamUtil;
-import org.joelson.orienteering.winsplit.dto.ClassDTO;
-import org.joelson.orienteering.winsplit.dto.EventDTO;
+import org.joelson.orienteering.winsplits.dto.ClassDTO;
+import org.joelson.orienteering.winsplits.dto.EventDTO;
 import org.jsoup.Connection;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -19,12 +19,12 @@ import java.util.List;
 import java.util.Map;
 
 @Service
-public class WinsplitEventService {
+public class WinsplitsEventService {
 
-    @Value("${winsplit.default.url}")
+    @Value("${winsplits.default.url}")
     String defaultUrl;
 
-    @Value("${winsplit.classes.url}")
+    @Value("${winsplits.classes.url}")
     String classesUrl;
 
     private Element getTableBody(int databaseId) {

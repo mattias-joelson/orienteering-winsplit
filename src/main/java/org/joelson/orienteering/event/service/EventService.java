@@ -1,8 +1,8 @@
 package org.joelson.orienteering.event.service;
 
 import org.joelson.orienteering.common.exception.ElementNotFoundException;
-import org.joelson.orienteering.winsplit.dto.EventDTO;
-import org.joelson.orienteering.winsplit.service.WinsplitEventService;
+import org.joelson.orienteering.winsplits.dto.EventDTO;
+import org.joelson.orienteering.winsplits.service.WinsplitsEventService;
 import org.joelson.orienteering.event.dto.Event;
 import org.joelson.orienteering.event.entity.EventEntity;
 import org.joelson.orienteering.event.repository.EventRepository;
@@ -18,7 +18,7 @@ import java.util.Optional;
 public class EventService {
 
     @Autowired
-    WinsplitEventService winsplitEventService;
+    WinsplitsEventService winsplitsEventService;
 
     @Autowired
     EventRepository eventRepository;
@@ -35,7 +35,7 @@ public class EventService {
             return Event.fromEntity(optionalEvent.get());
         }
 
-        EventDTO winEvent = winsplitEventService.getEventData(eventId);
+        EventDTO winEvent = winsplitsEventService.getEventData(eventId);
         if (winEvent != null) {
             EventEntity eventEntity = persistEvent(winEvent);
             return Event.fromEntity(eventEntity);

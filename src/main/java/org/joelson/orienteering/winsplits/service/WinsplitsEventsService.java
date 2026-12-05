@@ -1,8 +1,8 @@
-package org.joelson.orienteering.winsplit.service;
+package org.joelson.orienteering.winsplits.service;
 
 import org.joelson.orienteering.common.util.DateUtil;
 import org.joelson.orienteering.common.util.ParamUtil;
-import org.joelson.orienteering.winsplit.dto.EventDTO;
+import org.joelson.orienteering.winsplits.dto.EventDTO;
 import org.jsoup.Connection;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -16,12 +16,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Service
-public class WinsplitEventsService {
+public class WinsplitsEventsService {
 
-    @Value("${winsplit.index.url}")
+    @Value("${winsplits.index.url}")
     String indexUrl;
 
-    @Value("${winsplit.events.url}")
+    @Value("${winsplits.events.url}")
     String eventsUrl;
 
     public List<EventDTO> getEvents() {
