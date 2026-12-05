@@ -32,12 +32,12 @@ public class WinsplitController {
         return eventsService.getEvents();
     }
 
-    @GetMapping(path = "/event/{databaseId}")
+    @GetMapping(path = "/events/{databaseId}")
     public List<ClassDTO> getEventClasses(@PathVariable int databaseId) {
         return eventService.getEventClasses(databaseId);
     }
 
-    @GetMapping(path = "/event/{databaseId}/{categoryId}")
+    @GetMapping(path = "/events/{databaseId}/{categoryId}")
     public ClassResultDto getParticipants(@PathVariable int databaseId, @PathVariable int categoryId) {
         return classService.getClassParticipants(databaseId, categoryId);
     }
