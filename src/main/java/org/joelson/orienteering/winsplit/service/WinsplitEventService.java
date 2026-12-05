@@ -1,8 +1,9 @@
 package org.joelson.orienteering.winsplit.service;
 
+import org.joelson.orienteering.common.exception.ElementNotFoundException;
+import org.joelson.orienteering.common.util.DateUtil;
 import org.joelson.orienteering.winsplit.dto.ClassDTO;
 import org.joelson.orienteering.winsplit.dto.EventDTO;
-import org.joelson.orienteering.common.util.DateUtil;
 import org.jsoup.Connection;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -14,6 +15,7 @@ import java.io.IOException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class WinsplitEventService {
@@ -34,6 +36,9 @@ public class WinsplitEventService {
             throw new RuntimeException(e);
         }
         Element container = document.getElementsByClass("container").first();
+        if (container == null || container.childrenSize() == 0) {
+            throw new ElementNotFoundException("Winsplits databaseId=" + databaseId + " does not exist.", Map.of("databaseId", databaseId));
+        }
         Element table = container.child(0);
         return table.child(0);
     }

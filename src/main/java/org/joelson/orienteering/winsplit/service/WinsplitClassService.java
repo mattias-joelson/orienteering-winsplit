@@ -1,5 +1,6 @@
 package org.joelson.orienteering.winsplit.service;
 
+import org.joelson.orienteering.common.exception.ElementNotFoundException;
 import org.joelson.orienteering.winsplit.dto.ClassResultDto;
 import org.joelson.orienteering.winsplit.dto.LegDTO;
 import org.joelson.orienteering.winsplit.dto.LegResultDTO;
@@ -16,6 +17,7 @@ import java.io.IOException;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class WinsplitClassService {
@@ -43,6 +45,10 @@ public class WinsplitClassService {
             throw new RuntimeException(e);
         }
         Element table = document.getElementsByTag("table").first();
+        if (table == null || table.childrenSize() == 0) {
+            throw new ElementNotFoundException("Winsplits databaseId=" + databaseId + ", categoryId=" + categoryId + " does not exist",
+                    Map.of("databaseId", databaseId, "categoryId", categoryId));
+        }
         Element tbody = table.child(0);
 
         List<LegDTO> legs = parseLegs(tbody.child(1));
