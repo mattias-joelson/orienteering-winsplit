@@ -3,7 +3,7 @@ package org.joelson.orienteering.eventclass.service;
 import org.joelson.orienteering.common.exception.ElementNotFoundException;
 import org.joelson.orienteering.event.entity.EventEntity;
 import org.joelson.orienteering.event.repository.EventRepository;
-import org.joelson.orienteering.eventclass.dto.EventClass;
+import org.joelson.orienteering.eventclass.dto.EventClassResponse;
 import org.joelson.orienteering.eventclass.entity.EventClassEntity;
 import org.joelson.orienteering.eventclass.entity.EventClassId;
 import org.joelson.orienteering.eventclass.repository.EventClassRepository;
@@ -32,35 +32,38 @@ public class EventClassService {
     EventClassRepository eventClassRepository;
 
     @Transactional
-    public List<EventClass> getEventClasses(int eventId) {
+    private List<EventClassEntity> getAllEventClasses(int eventId) {
         List<EventClassEntity> eventClassEntities = eventClassRepository.findAllByEventId(eventId);
         if (!eventClassEntities.isEmpty()) {
-            return eventClassEntities.stream().map(EventClass::fromEntity).toList();
+            return eventClassEntities;
         }
 
         List<ClassDTO> classDTOS = winsplitsEventService.getEventClasses(eventId);
         if (!classDTOS.isEmpty()) {
-            List<EventClass> eventClasses = new ArrayList<>();
+            List<EventClassEntity> entities = new ArrayList<>();
             for (ClassDTO classDTO : classDTOS) {
-                EventClassEntity entity = persistEventClass(classDTO);
-                eventClasses.add(EventClass.fromEntity(entity));
+                entities.add(persistEventClass(classDTO));
             }
-            return eventClasses;
+            return entities;
         }
         throw new ElementNotFoundException("Event class eventId=" + eventId + " not found.",
                 Map.of("eventId", eventId));
     }
 
-    public EventClass getEventClass(int eventId, int eventClassId) {
-        Optional<EventClassEntity> eventClassEntity = eventClassRepository.findById(
+    public EventClassResponse getEventClasses(int eventId) {
+        return EventClassResponse.fromEntities(getAllEventClasses(eventId));
+    }
+
+    public EventClassResponse getEventClass(int eventId, int eventClassId) {
+        Optional<EventClassEntity> optionalEventClassEntity = eventClassRepository.findById(
                 new EventClassId(eventId, eventClassId));
-        if (eventClassEntity.isPresent()) {
-            return EventClass.fromEntity(eventClassEntity.get());
+        if (optionalEventClassEntity.isPresent()) {
+            return EventClassResponse.fromEntities(List.of(optionalEventClassEntity.get()));
         }
-        List<EventClass> eventClasses = getEventClasses(eventId);
-        for (EventClass eventClass : eventClasses) {
-            if (eventClass.classId() == eventClassId) {
-                return eventClass;
+        List<EventClassEntity> eventClasses = getAllEventClasses(eventId);
+        for (EventClassEntity eventClass : eventClasses) {
+            if (eventClass.getEventClassId().getEventClassId() == eventClassId) {
+                return EventClassResponse.fromEntities(List.of(eventClass));
             }
         }
         throw new ElementNotFoundException(
