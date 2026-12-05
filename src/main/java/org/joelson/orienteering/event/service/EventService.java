@@ -1,5 +1,6 @@
 package org.joelson.orienteering.event.service;
 
+import org.joelson.orienteering.common.exception.ElementNotFoundException;
 import org.joelson.orienteering.winsplit.dto.EventDTO;
 import org.joelson.orienteering.winsplit.service.WinsplitEventService;
 import org.joelson.orienteering.event.dto.Event;
@@ -10,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Service
@@ -20,7 +22,6 @@ public class EventService {
 
     @Autowired
     EventRepository eventRepository;
-
 
     public List<Event> getEvents() {
         List<EventEntity> eventEntities = eventRepository.findAll();
@@ -36,14 +37,14 @@ public class EventService {
 
         EventDTO winEvent = winsplitEventService.getEventData(eventId);
         if (winEvent != null) {
-            EventEntity eventEntity = persistEvent(eventId, winEvent);
+            EventEntity eventEntity = persistEvent(winEvent);
             return Event.fromEntity(eventEntity);
         }
-        return null;
+        throw new ElementNotFoundException("Event eventId=" + eventId + " does not exist.", Map.of("eventId", eventId));
     }
 
-    private EventEntity persistEvent(int eventId, EventDTO winEvent) {
-        EventEntity eventEntity = new EventEntity(eventId, winEvent.date(), winEvent.name(), winEvent.organizer());
+    private EventEntity persistEvent(EventDTO winEvent) {
+        EventEntity eventEntity = new EventEntity(winEvent.databaseId(), winEvent.date(), winEvent.name(), winEvent.organizer());
         return eventRepository.save(eventEntity);
     }
 }

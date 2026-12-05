@@ -20,11 +20,7 @@ public class EventsController {
 
     @GetMapping(path = "/{eventId}")
     public Event getEvent(@PathVariable int eventId) {
-        Event event = eventService.getEvent(eventId);
-        if (event == null) {
-            throw new NoSuchElementException("Unknown event " + eventId);
-        }
-        return event;
+        return eventService.getEvent(eventId);
     }
 
     @GetMapping(path = "")
