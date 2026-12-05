@@ -40,7 +40,7 @@ public class EventService {
             EventEntity eventEntity = persistEvent(winEvent);
             return Event.fromEntity(eventEntity);
         }
-        throw new ElementNotFoundException("Event eventId=" + eventId + " does not exist.", Map.of("eventId", eventId));
+        throw new ElementNotFoundException("Event eventId=" + eventId + " not found.", Map.of("eventId", eventId));
     }
 
     private EventEntity persistEvent(EventDTO winEvent) {

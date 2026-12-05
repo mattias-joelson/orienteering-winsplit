@@ -38,7 +38,7 @@ public class WinsplitEventService {
         }
         Element container = document.getElementsByClass("container").first();
         if (container == null || container.childrenSize() == 0) {
-            throw new ElementNotFoundException("Winsplits databaseId=" + databaseId + " does not exist.", Map.of("databaseId", databaseId));
+            throw new ElementNotFoundException("Winsplits databaseId=" + databaseId + " not found.", Map.of("databaseId", databaseId));
         }
         Element table = container.child(0);
         return table.child(0);
