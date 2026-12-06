@@ -7,8 +7,7 @@ import java.util.List;
 
 public record EventClassResponse(Event event, List<EventClass> eventClasses) {
 
-    public static EventClassResponse fromEntities(List<EventClassEntity> entities) {
-        return new EventClassResponse(Event.fromEntity(entities.getFirst().getEvent()),
-                entities.stream().map(EventClass::fromEntity).toList());
+    public static EventClassResponse fromEntities(Event event, List<EventClassEntity> entities) {
+        return new EventClassResponse(event, entities.stream().map(EventClass::fromEntity).toList());
     }
 }

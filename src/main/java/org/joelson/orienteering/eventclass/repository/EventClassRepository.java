@@ -8,5 +8,5 @@ import java.util.List;
 
 public interface EventClassRepository extends JpaRepository<EventClassEntity, EventClassId> {
 
-    List<EventClassEntity> findAllByEventId(int eventId);
+    List<EventClassEntity> findAllByIdEventId(int eventId);
 }

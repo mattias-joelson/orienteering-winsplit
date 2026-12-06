@@ -1,5 +1,6 @@
 package org.joelson.orienteering.eventclass.entity;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -7,9 +8,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.io.Serial;
 import java.io.Serializable;
-import java.util.Objects;
 
 @Getter
 @Setter
@@ -19,6 +18,9 @@ import java.util.Objects;
 @Embeddable
 public class EventClassId implements Serializable {
 
+    @Column(name = "event_id", updatable = false, nullable = false)
     private Integer eventId;
-    private Integer eventClassId;
+
+    @Column(name = "class_id", updatable = false, nullable = false)
+    private Integer classId;
 }

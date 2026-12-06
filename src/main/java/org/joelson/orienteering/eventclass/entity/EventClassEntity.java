@@ -3,6 +3,8 @@ package org.joelson.orienteering.eventclass.entity;
 import jakarta.persistence.Column;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.MapsId;
 import jakarta.persistence.Table;
@@ -22,12 +24,19 @@ import org.joelson.orienteering.event.entity.EventEntity;
 public class EventClassEntity extends AuditableEntity {
 
     @EmbeddedId
-    private EventClassId eventClassId;
+    private EventClassId id;
 
     @MapsId("eventId")
-    @ManyToOne(optional = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "event_id", updatable = false, nullable = false)
     private EventEntity event;
 
-    @Column(nullable = false)
+    @Column(updatable = false, nullable = false)
     private String name;
+
+    public EventClassEntity(EventEntity event, int classId, String name) {
+        this.id = new EventClassId(event.getId(), classId);
+        this.event = event;
+        this.name = name;
+    }
 }

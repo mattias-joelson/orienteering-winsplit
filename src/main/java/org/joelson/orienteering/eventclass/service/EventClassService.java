@@ -1,16 +1,18 @@
 package org.joelson.orienteering.eventclass.service;
 
+import jakarta.persistence.EntityManager;
+import lombok.AllArgsConstructor;
 import org.joelson.orienteering.common.exception.ElementNotFoundException;
+import org.joelson.orienteering.event.dto.Event;
 import org.joelson.orienteering.event.entity.EventEntity;
-import org.joelson.orienteering.event.repository.EventRepository;
+import org.joelson.orienteering.event.service.EventService;
+import org.joelson.orienteering.eventclass.dto.EventClass;
 import org.joelson.orienteering.eventclass.dto.EventClassResponse;
 import org.joelson.orienteering.eventclass.entity.EventClassEntity;
 import org.joelson.orienteering.eventclass.entity.EventClassId;
 import org.joelson.orienteering.eventclass.repository.EventClassRepository;
 import org.joelson.orienteering.winsplits.dto.ClassDTO;
 import org.joelson.orienteering.winsplits.service.WinsplitsEventService;
-import org.jspecify.annotations.NonNull;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,21 +21,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+@AllArgsConstructor
 @Service
 public class EventClassService {
 
-    @Autowired
-    WinsplitsEventService winsplitsEventService;
+    private final WinsplitsEventService winsplitsEventService;
+    private final EventService eventService;
+    private final EventClassRepository eventClassRepository;
+    private final EntityManager entityManager;
 
-    @Autowired
-    EventRepository eventRepository;
-
-    @Autowired
-    EventClassRepository eventClassRepository;
-
-    @Transactional
-    private List<EventClassEntity> getAllEventClasses(int eventId) {
-        List<EventClassEntity> eventClassEntities = eventClassRepository.findAllByEventId(eventId);
+    private List<EventClassEntity> getAllEventClassEntities(int eventId) {
+        List<EventClassEntity> eventClassEntities = eventClassRepository.findAllByIdEventId(eventId);
         if (!eventClassEntities.isEmpty()) {
             return eventClassEntities;
         }
@@ -41,40 +39,52 @@ public class EventClassService {
         List<ClassDTO> classDTOS = winsplitsEventService.getEventClasses(eventId);
         if (!classDTOS.isEmpty()) {
             List<EventClassEntity> entities = new ArrayList<>();
+            Event event = eventService.getEvent(eventId);
             for (ClassDTO classDTO : classDTOS) {
-                entities.add(persistEventClass(classDTO));
+                entities.add(persistEventClass(event, classDTO));
             }
             return entities;
         }
-        throw new ElementNotFoundException("Event class eventId=" + eventId + " not found.",
-                Map.of("eventId", eventId));
+        throw new ElementNotFoundException("Event classes not found.", Map.of("eventId", eventId));
     }
 
+    @Transactional
     public EventClassResponse getEventClasses(int eventId) {
-        return EventClassResponse.fromEntities(getAllEventClasses(eventId));
+        Event event = eventService.getEvent(eventId);
+        return EventClassResponse.fromEntities(event, getAllEventClassEntities(eventId));
     }
 
-    public EventClassResponse getEventClass(int eventId, int eventClassId) {
+    private EventClassEntity getEventClassEntity(int eventId, int classId) {
         Optional<EventClassEntity> optionalEventClassEntity = eventClassRepository.findById(
-                new EventClassId(eventId, eventClassId));
+                new EventClassId(eventId, classId));
         if (optionalEventClassEntity.isPresent()) {
-            return EventClassResponse.fromEntities(List.of(optionalEventClassEntity.get()));
+            return optionalEventClassEntity.get();
         }
-        List<EventClassEntity> eventClasses = getAllEventClasses(eventId);
+        List<EventClassEntity> eventClasses = getAllEventClassEntities(eventId);
         for (EventClassEntity eventClass : eventClasses) {
-            if (eventClass.getEventClassId().getEventClassId() == eventClassId) {
-                return EventClassResponse.fromEntities(List.of(eventClass));
+            if (eventClass.getId().getClassId() == classId) {
+                return eventClass;
             }
         }
-        throw new ElementNotFoundException(
-                "Event class eventId=" + eventId + ", eventClassId=" + eventClassId + " not found.",
-                Map.of("eventId", eventId, "eventClassId", eventClassId));
+        throw new ElementNotFoundException("Event class not found.", Map.of("eventId", eventId, "classId", classId));
     }
 
-    private @NonNull EventClassEntity persistEventClass(ClassDTO classDTO) {
-        EventEntity eventEntity = eventRepository.findById(classDTO.databaseId()).orElseThrow();
-        EventClassEntity entity = new EventClassEntity(new EventClassId(classDTO.databaseId(), classDTO.categoryId()),
-                eventEntity, classDTO.name());
+    @Transactional
+    public EventClassResponse getEventClass(int eventId, int classId) {
+        Event event = eventService.getEvent(eventId);
+        EventClassEntity eventClassEntity = getEventClassEntity(eventId, classId);
+        return EventClassResponse.fromEntities(event, List.of(eventClassEntity));
+    }
+
+    @Transactional
+    public EventClass getEventClassData(int eventId, int classId) {
+        return EventClass.fromEntity(getEventClassEntity(eventId, classId));
+    }
+
+    private EventClassEntity persistEventClass(Event event, ClassDTO classDTO) {
+        EventClassEntity entity = new EventClassEntity(entityManager.getReference(EventEntity.class, event.id()),
+                classDTO.categoryId(),
+                classDTO.name());
         return eventClassRepository.save(entity);
     }
 }
