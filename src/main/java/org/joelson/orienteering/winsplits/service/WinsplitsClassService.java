@@ -22,7 +22,8 @@ import java.util.Map;
 @Service
 public class WinsplitsClassService {
 
-    public static final String BOMMAD_TID = "Bommad tid: ";
+    private static final String BOMMAD_TID = "Bommad tid: ";
+    private static final String ESTIMATED = "Uppskattad tid";
 
     @Value("${winsplits.default.url}")
     String defaultUrl;
@@ -47,7 +48,8 @@ public class WinsplitsClassService {
         }
         Element table = document.getElementsByTag("table").first();
         if (table == null || table.childrenSize() == 0) {
-            throw new ElementNotFoundException("Winsplits databaseId=" + databaseId + ", categoryId=" + categoryId + " not found.",
+            throw new ElementNotFoundException(
+                    "Winsplits databaseId=" + databaseId + ", categoryId=" + categoryId + " not found.",
                     Map.of("databaseId", databaseId, "categoryId", categoryId));
         }
         Element tbody = table.child(0);
@@ -87,24 +89,36 @@ public class WinsplitsClassService {
             if (durationString.equals(name)) {
                 break;
             }
+            AnalysisContent analysisContent0 = parseAnalysisContent(row0.child(column));
             String totalDurationString = row1.child(column - 3).text();
-            legResults.add(new LegResultDTO(parseDuration(durationString), parseBomDuration(row0.child(column)),
-                    parseDuration(totalDurationString)));
+            AnalysisContent analysisContent1 = parseAnalysisContent(row1.child(column - 3));
+            legResults.add(new LegResultDTO(parseDuration(durationString), analysisContent0.bomDuration,
+                    analysisContent0.estimated, parseDuration(totalDurationString), analysisContent1.estimated));
         }
         return new ParticipantDTO(name, club, legResults);
     }
 
-    private static Duration parseBomDuration(Element cell) {
+    private record AnalysisContent(Duration bomDuration, boolean estimated) {
+    }
+
+    private static AnalysisContent parseAnalysisContent(Element cell) {
         if (cell.childrenSize() > 0) {
             Attribute attribute = cell.child(0).attribute("title");
             if (attribute != null) {
                 String analysis = attribute.getValue();
                 if (analysis.contains(BOMMAD_TID)) {
-                    return parseDuration(analysis.substring(analysis.indexOf(BOMMAD_TID) + BOMMAD_TID.length()));
+                    if (analysis.contains(ESTIMATED)) {
+                        throw new IllegalStateException("Both bom and estimated: " + analysis);
+                    }
+                    return new AnalysisContent(
+                            parseDuration(analysis.substring(analysis.indexOf(BOMMAD_TID) + BOMMAD_TID.length())),
+                            false);
+                } else if (analysis.contains(ESTIMATED)) {
+                    return new AnalysisContent(null, true);
                 }
             }
         }
-        return null;
+        return new AnalysisContent(null, false);
     }
 
     private static Duration parseDuration(String s) {
