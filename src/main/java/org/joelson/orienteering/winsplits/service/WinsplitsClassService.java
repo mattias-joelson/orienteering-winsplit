@@ -23,8 +23,8 @@ import java.util.Map;
 @Service
 public class WinsplitsClassService {
 
-    private static final String BOMMAD_TID = "Bommad tid: ";
-    private static final String ESTIMATED = "Uppskattad tid";
+    private static final String MISTAKE_TIME = "Bommad tid: ";
+    private static final String ESTIMATED_TIME = "Uppskattad tid";
 
     private final WinsplitsUrlService urlService;
 
@@ -121,14 +121,14 @@ public class WinsplitsClassService {
             Attribute attribute = cell.child(0).attribute("title");
             if (attribute != null) {
                 String analysis = attribute.getValue();
-                if (analysis.contains(BOMMAD_TID)) {
-                    if (analysis.contains(ESTIMATED)) {
-                        throw new IllegalStateException("Both bom and estimated: " + analysis);
+                if (analysis.contains(MISTAKE_TIME)) {
+                    if (analysis.contains(ESTIMATED_TIME)) {
+                        throw new IllegalStateException("Both mistake and estimated times: " + analysis);
                     }
                     return new AnalysisContent(
-                            parseDuration(analysis.substring(analysis.indexOf(BOMMAD_TID) + BOMMAD_TID.length())),
+                            parseDuration(analysis.substring(analysis.indexOf(MISTAKE_TIME) + MISTAKE_TIME.length())),
                             false);
-                } else if (analysis.contains(ESTIMATED)) {
+                } else if (analysis.contains(ESTIMATED_TIME)) {
                     return new AnalysisContent(null, true);
                 }
             }
