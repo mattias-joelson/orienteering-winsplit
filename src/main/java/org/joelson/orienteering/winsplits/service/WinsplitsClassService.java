@@ -32,20 +32,7 @@ public class WinsplitsClassService {
     String tableUrl;
 
     public ClassResultDto getClassParticipants(int databaseId, int categoryId) {
-        Document document;
-        Connection session = Jsoup.newSession();
-        try {
-            String extra = "&settingsFontSize=8&settingsStartTimes=on&settingsTimeLossConditionTime=0"
-                    + ".20&settingsTimeLossConditionPercent=20&updateSettings=OK&settingsShowPlaces=on"
-                    + "&settingsFinishTimes=on&settingsToolTips=on";
-            document = session.newRequest(
-                    String.format("%s?page=table&databaseId=%d&categoryId=%d%s", defaultUrl, databaseId, categoryId,
-                            extra)).get();
-            document = session.newRequest(
-                    String.format("%s?databaseId=%s&categoryId=%d%s", tableUrl, databaseId, categoryId, extra)).get();
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
+        Document document = getTableDocument(databaseId, categoryId);
         Element table = document.getElementsByTag("table").first();
         if (table == null || table.childrenSize() == 0) {
             throw new ElementNotFoundException(
@@ -60,6 +47,41 @@ public class WinsplitsClassService {
             participants.add(parseParticipant(tbody.child(row), tbody.child(row + 1)));
         }
         return new ClassResultDto(legs, participants);
+    }
+
+    private Document getTableDocument(int databaseId, int categoryId) {
+        try {
+            Connection session = Jsoup.newSession();
+
+            // 1. Initiate session through default.asp
+            session.newRequest(
+                            String.format("%s?page=table&databaseId=%d&categoryId=%d", defaultUrl, databaseId,
+                                    categoryId))
+                    .get();
+
+            // 2. POST settings direct to default.asp in same session
+            String postUrl = String.format("%s?page=table&databaseId=%d&categoryId=%d", defaultUrl, databaseId,
+                    categoryId);
+
+            session.newRequest(postUrl)
+                    .data("settingsFontSize", "8")
+                    .data("settingsStartTimes", "on")
+                    .data("settingsShowPlaces", "on")
+                    .data("settingsFinishTimes", "on")
+                    .data("settingsToolTips", "on")
+                    .data("settingsTimeLossConditionTime", "0.20")
+                    .data("settingsTimeLossConditionPercent", "20")
+                    .data("updateSettings", "OK") // SUBMIT setting must be provided
+                    .method(Connection.Method.POST)
+                    .execute();
+
+            // 3. GET table.asp in same session
+            return session.newRequest(
+                            String.format("%s?databaseId=%d&categoryId=%d", tableUrl, databaseId, categoryId))
+                    .get();
+        } catch (IOException e) {
+            throw new RuntimeException("Winsplits databaseId=" + databaseId + ", categoryId=" + categoryId, e);
+        }
     }
 
     private List<LegDTO> parseLegs(Element controlRow) {
@@ -81,21 +103,24 @@ public class WinsplitsClassService {
     }
 
     private ParticipantDTO parseParticipant(Element row0, Element row1) {
+        String position = row0.child(0).text();
         String name = row0.child(1).text();
+        String startTime = row0.child(2).text();
+        String finishTime = row0.child(3).text();
         String club = row1.child(0).text();
         List<LegResultDTO> legResults = new ArrayList<>();
-        for (int column = 4; column < row0.childrenSize(); column += 2) {
+        for (int column = 5; column < row0.childrenSize(); column += 2) {
             String durationString = row0.child(column).text();
             if (durationString.equals(name)) {
                 break;
             }
             AnalysisContent analysisContent0 = parseAnalysisContent(row0.child(column));
-            String totalDurationString = row1.child(column - 3).text();
-            AnalysisContent analysisContent1 = parseAnalysisContent(row1.child(column - 3));
+            String totalDurationString = row1.child(column - 4).text();
+            AnalysisContent analysisContent1 = parseAnalysisContent(row1.child(column - 4));
             legResults.add(new LegResultDTO(parseDuration(durationString), analysisContent0.bomDuration,
                     analysisContent0.estimated, parseDuration(totalDurationString), analysisContent1.estimated));
         }
-        return new ParticipantDTO(name, club, legResults);
+        return new ParticipantDTO(name, club, position, startTime, finishTime, legResults);
     }
 
     private record AnalysisContent(Duration bomDuration, boolean estimated) {
