@@ -1,5 +1,6 @@
 package org.joelson.orienteering.winsplits.service;
 
+import lombok.RequiredArgsConstructor;
 import org.joelson.orienteering.common.util.DateUtil;
 import org.joelson.orienteering.common.util.ParamUtil;
 import org.joelson.orienteering.winsplits.dto.EventDTO;
@@ -7,7 +8,6 @@ import org.jsoup.Connection;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -15,22 +15,19 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+@RequiredArgsConstructor
 @Service
 public class WinsplitsEventsService {
 
-    @Value("${winsplits.index.url}")
-    String indexUrl;
-
-    @Value("${winsplits.events.url}")
-    String eventsUrl;
+    private final WinsplitsUrlService urlService;
 
     public List<EventDTO> getEvents() {
         List<EventDTO> competitions = new ArrayList<>();
         Document document;
         try {
             Connection session = Jsoup.newSession();
-            session.newRequest(indexUrl).get(); // needed to get events through eventsUrl
-            document = session.newRequest(eventsUrl).get();
+            session.newRequest(urlService.getDefaultEventsUrl()).get(); // needed to get events through eventsUrl
+            document = session.newRequest(urlService.getEventsUrl()).get();
         } catch (IOException e) {
             throw new RuntimeException(e);
         }

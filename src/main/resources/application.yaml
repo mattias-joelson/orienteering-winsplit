@@ -20,8 +20,6 @@ server:
   port: 8090
 
 winsplits:
-  index:
-    url: https://obasen.orientering.se/winsplits/online/sv/default.asp
   default:
     url: https://obasen.orientering.se/winsplits/online/sv/default.asp
   events:

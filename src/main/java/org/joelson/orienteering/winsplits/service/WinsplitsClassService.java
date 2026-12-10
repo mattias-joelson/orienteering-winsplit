@@ -1,5 +1,6 @@
 package org.joelson.orienteering.winsplits.service;
 
+import lombok.RequiredArgsConstructor;
 import org.joelson.orienteering.common.exception.ElementNotFoundException;
 import org.joelson.orienteering.winsplits.dto.ClassResultDto;
 import org.joelson.orienteering.winsplits.dto.LegDTO;
@@ -10,7 +11,6 @@ import org.jsoup.Jsoup;
 import org.jsoup.nodes.Attribute;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -19,17 +19,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+@RequiredArgsConstructor
 @Service
 public class WinsplitsClassService {
 
     private static final String BOMMAD_TID = "Bommad tid: ";
     private static final String ESTIMATED = "Uppskattad tid";
 
-    @Value("${winsplits.default.url}")
-    String defaultUrl;
-
-    @Value("${winsplits.table.url}")
-    String tableUrl;
+    private final WinsplitsUrlService urlService;
 
     public ClassResultDto getClassParticipants(int databaseId, int categoryId) {
         Document document = getTableDocument(databaseId, categoryId);
@@ -52,18 +49,13 @@ public class WinsplitsClassService {
     private Document getTableDocument(int databaseId, int categoryId) {
         try {
             Connection session = Jsoup.newSession();
+            String defaultUrl = urlService.getDefaultTableUrl(databaseId, categoryId);
 
             // 1. Initiate session through default.asp
-            session.newRequest(
-                            String.format("%s?page=table&databaseId=%d&categoryId=%d", defaultUrl, databaseId,
-                                    categoryId))
-                    .get();
+            session.newRequest(defaultUrl).get();
 
             // 2. POST settings direct to default.asp in same session
-            String postUrl = String.format("%s?page=table&databaseId=%d&categoryId=%d", defaultUrl, databaseId,
-                    categoryId);
-
-            session.newRequest(postUrl)
+            session.newRequest(defaultUrl)
                     .data("settingsFontSize", "8")
                     .data("settingsStartTimes", "on")
                     .data("settingsShowPlaces", "on")
@@ -76,9 +68,7 @@ public class WinsplitsClassService {
                     .execute();
 
             // 3. GET table.asp in same session
-            return session.newRequest(
-                            String.format("%s?databaseId=%d&categoryId=%d", tableUrl, databaseId, categoryId))
-                    .get();
+            return session.newRequest(urlService.getTableUrl(databaseId, categoryId)).get();
         } catch (IOException e) {
             throw new RuntimeException("Winsplits databaseId=" + databaseId + ", categoryId=" + categoryId, e);
         }

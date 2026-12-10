@@ -1,5 +1,6 @@
 package org.joelson.orienteering.winsplits.service;
 
+import lombok.RequiredArgsConstructor;
 import org.joelson.orienteering.common.exception.ElementNotFoundException;
 import org.joelson.orienteering.common.util.DateUtil;
 import org.joelson.orienteering.common.util.ParamUtil;
@@ -9,7 +10,6 @@ import org.jsoup.Connection;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -18,27 +18,25 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+@RequiredArgsConstructor
 @Service
 public class WinsplitsEventService {
 
-    @Value("${winsplits.default.url}")
-    String defaultUrl;
-
-    @Value("${winsplits.classes.url}")
-    String classesUrl;
+    private final WinsplitsUrlService urlService;
 
     private Element getTableBody(int databaseId) {
         Document document;
         try {
             Connection session = Jsoup.newSession();
-            session.newRequest(String.format("%s?page=classes&databaseId=%d", defaultUrl, databaseId)).get();
-            document = session.newRequest(String.format("%s?databaseId=%d", classesUrl, databaseId)).get();
+            session.newRequest(urlService.getDefaultClassesUrl(databaseId)).get();
+            document = session.newRequest(urlService.getClassesUrl(databaseId)).get();
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
         Element container = document.getElementsByClass("container").first();
         if (container == null || container.childrenSize() == 0) {
-            throw new ElementNotFoundException("Winsplits databaseId=" + databaseId + " not found.", Map.of("databaseId", databaseId));
+            throw new ElementNotFoundException("Winsplits databaseId=" + databaseId + " not found.",
+                    Map.of("databaseId", databaseId));
         }
         Element table = container.child(0);
         return table.child(0);
