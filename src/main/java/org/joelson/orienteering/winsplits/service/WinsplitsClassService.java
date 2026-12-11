@@ -6,14 +6,11 @@ import org.joelson.orienteering.winsplits.dto.ClassResultDto;
 import org.joelson.orienteering.winsplits.dto.LegDTO;
 import org.joelson.orienteering.winsplits.dto.LegResultDTO;
 import org.joelson.orienteering.winsplits.dto.ParticipantDTO;
-import org.jsoup.Connection;
-import org.jsoup.Jsoup;
 import org.jsoup.nodes.Attribute;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.springframework.stereotype.Service;
 
-import java.io.IOException;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -26,15 +23,14 @@ public class WinsplitsClassService {
     private static final String MISTAKE_TIME = "Bommad tid: ";
     private static final String ESTIMATED_TIME = "Uppskattad tid";
 
-    private final WinsplitsUrlService urlService;
+    private final WinsplitsSessionService sessionService;
 
     public ClassResultDto getClassParticipants(int databaseId, int categoryId) {
-        Document document = getTableDocument(databaseId, categoryId);
+        Document document = sessionService.getEventClassDocument(databaseId, categoryId);
         Element table = document.getElementsByTag("table").first();
         if (table == null || table.childrenSize() == 0) {
             throw new ElementNotFoundException(
-                    "Winsplits databaseId=" + databaseId + ", categoryId=" + categoryId + " not found.",
-                    Map.of("databaseId", databaseId, "categoryId", categoryId));
+                    "Winsplits class not found.", Map.of("databaseId", databaseId, "categoryId", categoryId));
         }
         Element tbody = table.child(0);
 
@@ -44,34 +40,6 @@ public class WinsplitsClassService {
             participants.add(parseParticipant(tbody.child(row), tbody.child(row + 1)));
         }
         return new ClassResultDto(legs, participants);
-    }
-
-    private Document getTableDocument(int databaseId, int categoryId) {
-        try {
-            Connection session = Jsoup.newSession();
-            String defaultUrl = urlService.getDefaultTableUrl(databaseId, categoryId);
-
-            // 1. Initiate session through default.asp
-            session.newRequest(defaultUrl).get();
-
-            // 2. POST settings direct to default.asp in same session
-            session.newRequest(defaultUrl)
-                    .data("settingsFontSize", "8")
-                    .data("settingsStartTimes", "on")
-                    .data("settingsShowPlaces", "on")
-                    .data("settingsFinishTimes", "on")
-                    .data("settingsToolTips", "on")
-                    .data("settingsTimeLossConditionTime", "0.20")
-                    .data("settingsTimeLossConditionPercent", "20")
-                    .data("updateSettings", "OK") // SUBMIT setting must be provided
-                    .method(Connection.Method.POST)
-                    .execute();
-
-            // 3. GET table.asp in same session
-            return session.newRequest(urlService.getTableUrl(databaseId, categoryId)).get();
-        } catch (IOException e) {
-            throw new RuntimeException("Winsplits databaseId=" + databaseId + ", categoryId=" + categoryId, e);
-        }
     }
 
     private List<LegDTO> parseLegs(Element controlRow) {
