@@ -6,13 +6,10 @@ import org.joelson.orienteering.common.util.DateUtil;
 import org.joelson.orienteering.common.util.ParamUtil;
 import org.joelson.orienteering.winsplits.dto.ClassDTO;
 import org.joelson.orienteering.winsplits.dto.EventDTO;
-import org.jsoup.Connection;
-import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.springframework.stereotype.Service;
 
-import java.io.IOException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -22,21 +19,13 @@ import java.util.Map;
 @Service
 public class WinsplitsEventService {
 
-    private final WinsplitsUrlService urlService;
+    private final WinsplitsSessionService sessionService;
 
     private Element getTableBody(int databaseId) {
-        Document document;
-        try {
-            Connection session = Jsoup.newSession();
-            session.newRequest(urlService.getDefaultClassesUrl(databaseId)).get();
-            document = session.newRequest(urlService.getClassesUrl(databaseId)).get();
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
+        Document document = sessionService.getEventClassesDocument(databaseId);
         Element container = document.getElementsByClass("container").first();
         if (container == null || container.childrenSize() == 0) {
-            throw new ElementNotFoundException("Winsplits databaseId=" + databaseId + " not found.",
-                    Map.of("databaseId", databaseId));
+            throw new ElementNotFoundException("Winsplits event not found.", Map.of("databaseId", databaseId));
         }
         Element table = container.child(0);
         return table.child(0);
