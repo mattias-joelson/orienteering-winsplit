@@ -1,6 +1,8 @@
 package org.joelson.orienteering.api.service;
 
 import org.joelson.orienteering.api.model.ClassDTO;
+import org.joelson.orienteering.api.model.EventDTO;
+import org.joelson.orienteering.util.DateUtil;
 import org.jsoup.Connection;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -9,6 +11,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -21,8 +24,7 @@ public class WinsplitEventService {
     @Value("${winsplit.classes.url}")
     String classesUrl;
 
-    public List<ClassDTO> getEventClasses(int databaseId) {
-        List<ClassDTO> classes = new ArrayList<>();
+    private Element getTableBody(int databaseId) {
         Document document;
         try {
             Connection session = Jsoup.newSession();
@@ -33,7 +35,31 @@ public class WinsplitEventService {
         }
         Element container = document.getElementsByClass("container").first();
         Element table = container.child(0);
-        Element tableBody = table.child(0);
+        return table.child(0);
+    }
+
+    public EventDTO getEventData(int databaseId) {
+        Element tableBody = getTableBody(databaseId);
+        Element tableHeader = tableBody.child(0);
+        Element tableHeaderCell = tableHeader.child(0);
+        String eventDescription = tableHeaderCell.text();
+        return getEventDataFromDescription(eventDescription);
+    }
+
+    private static EventDTO getEventDataFromDescription(String eventDescription) {
+        int bracketStart = eventDescription.lastIndexOf('[');
+        int bracketEnd = eventDescription.lastIndexOf(']');
+        int lastComma = eventDescription.lastIndexOf(',', bracketStart);
+        LocalDate date = DateUtil.parseDate(eventDescription.substring(bracketStart + 1, bracketEnd));
+        String organizer = eventDescription.substring(lastComma + 1, bracketStart).trim();
+        String name = eventDescription.substring(0, lastComma).trim();
+
+        return new EventDTO(date, null, name, organizer, -1);
+    }
+
+    public List<ClassDTO> getEventClasses(int databaseId) {
+        List<ClassDTO> classes = new ArrayList<>();
+        Element tableBody = getTableBody(databaseId);
         for (int i = 2; i < tableBody.childrenSize() - 1; i += 1) {
             Element row = tableBody.child(i);
             int rowSize = (row.childrenSize() / 3) * 3;
